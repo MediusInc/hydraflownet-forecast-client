@@ -156,6 +156,19 @@ def download_forecasts(url: str, api_key: str, model_uuid: str, from_time: pd.Ti
     df = df.sort_values(["forecast_time", "target_time"]).reset_index(drop=True)
     return df
 
+def chunk_days_type(arg):
+    """
+    An argument type that limits the value to at least 1.
+    """
+    try:
+        result = int(arg)
+    except ValueError:
+        raise argparse.ArgumentError(f"Argument must be an int (got '{arg}').")
+
+    if result < 1:
+        raise argparse.ArgumentError(f"Argument must be at least 1 (got {result})")
+
+    return result
 
 def parse_args() -> argparse.Namespace:
     """
@@ -173,7 +186,7 @@ def parse_args() -> argparse.Namespace:
                         help="End of the period, ISO datetime. Default: now (UTC).")
     parser.add_argument("--output", default=None, help="Output CSV path. Default: forecasts_<model>.csv.")
     parser.add_argument("--url", default=DEFAULT_URL, help=f"API endpoint. Default: {DEFAULT_URL}.")
-    parser.add_argument("--chunk-days", type=int, default=30,
+    parser.add_argument("--chunk-days", type=chunk_days_type, default=30,
                         help="Window length in days for a single API call. Default: 30.")
     return parser.parse_args()
 
